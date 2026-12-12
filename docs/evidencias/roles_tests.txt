@@ -1,0 +1,84 @@
+(.venv) PS C:\Devops\Python\TaskflowWeb> python manage.py shell
+16 objects imported automatically (use -v 2 for details).
+
+Ctrl click to launch VS Code Native REPL (https://aka.ms/python-native-repl)
+Python 3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)] on win32
+Type "help", "copyright", "credits" or "license" for more information.
+(InteractiveConsole)
+>>> 
+>>> from django.test import override_settings
+>>> from django.contrib.auth import get_user_model
+>>> from rest_framework.test import APIClient
+>>> User = get_user_model()
+>>> client = APIClient()
+>>> config_pruebas = override_settings(
+...     ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"]
+... )
+>>> config_pruebas.enable()
+>>> reader = User.objects.get(username="reader_test")
+>>> client.force_authenticate(user=reader)
+>>> respuesta = client.get("/api/tareas/")
+>>> print(respuesta.status_code)
+200
+>>> respuesta = client.post(
+...     "/api/tareas/",
+...     {
+...         "titulo": "Prueba reader",
+...         "sprint": 1,
+...         "estado": "PENDIENTE",
+...         "prioridad": "MEDIA"
+...     },
+...     format="json"
+... )
+Forbidden: /api/tareas/
+>>> print(respuesta.status_code)
+403
+>>> contributor = User.objects.get(username="contributor_test")
+>>> client.force_authenticate(user=contributor)
+>>> respuesta = client.post(
+...     "/api/tareas/",
+...     {
+...         "titulo": "Prueba contributor",
+...         "descripcion": "Validación de permisos",
+...         "sprint": 1,
+...         "estado": "PENDIENTE",
+...         "prioridad": "MEDIA"
+...     },
+...     format="json"
+... )
+>>> print(respuesta.status_code)
+201
+>>> id_prueba = respuesta.data["id"]
+>>> 
+>>> print(id_prueba)
+3
+>>> respuesta = client.patch(
+...     f"/api/tareas/{id_prueba}/",
+...     {"estado": "EN_PROGRESO"},
+...     format="json"
+... )
+>>> print(respuesta.status_code)
+200
+>>> 
+>>> respuesta = client.delete(
+...     f"/api/tareas/{id_prueba}/"
+... )
+Forbidden: /api/tareas/3/
+>>> print(respuesta.status_code)
+403
+>>> administrator = User.objects.get(username="admin_test")
+>>> client.force_authenticate(user=administrator)
+>>> respuesta = client.delete(
+...     f"/api/tareas/{id_prueba}/"
+... )
+>>> print(respuesta.status_code)
+204
+>>> client.force_authenticate(user=None)
+>>> respuesta = client.get("/api/tareas/")
+Forbidden: /api/tareas/
+>>> print(respuesta.status_code)
+403
+>>> config_pruebas.disable()
+>>> exit()
+now exiting InteractiveConsole...
+(.venv) PS C:\Devops\Python\TaskflowWeb>

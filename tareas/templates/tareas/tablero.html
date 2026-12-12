@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow Web | Gestión de tareas</title>
+    <link rel="stylesheet" href="{% static 'tareas/estilos.css' %}">
+</head>
+
+<body>
+
+<header class="encabezado">
+    <div>
+        <h1>Gestor de Tareas</h1>
+        <p>Gestión ágil de proyectos y tareas</p>
+    </div>
+
+    <div class="usuario">
+        <span>Usuario: {{ request.user.username }}</span>
+
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+</header>
+
+<main>
+    <section class="resumen">
+        <div class="indicador">
+            <h3>Total de tareas</h3>
+            <strong id="total">0</strong>
+        </div>
+
+        <div class="indicador">
+            <h3>Pendientes</h3>
+            <strong id="pendientes">0</strong>
+        </div>
+
+        <div class="indicador">
+            <h3>En progreso</h3>
+            <strong id="progreso">0</strong>
+        </div>
+
+        <div class="indicador">
+            <h3>Completadas</h3>
+            <strong id="completadas">0</strong>
+        </div>
+    </section>
+{% if puede_crear %}
+<section class="panel-crear">
+
+    <h2>Nueva tarea</h2>
+
+    <form id="form-crear-tarea">
+
+        <div class="form-grid">
+
+            <input
+                type="text"
+                id="nuevo-titulo"
+                placeholder="Titulo de la tarea"
+                maxlength="200"
+                required
+            >
+
+            <select id="nuevo-sprint" required>
+                <option value="">Seleccionar sprint</option>
+            </select>
+
+            <select id="nueva-prioridad">
+                <option value="BAJA">Baja</option>
+                <option value="MEDIA" selected>Media</option>
+                <option value="ALTA">Alta</option>
+                <option value="CRITICA">Critica</option>
+            </select>
+
+            <button type="submit">Crear tarea</button>
+
+        </div>
+
+        <textarea
+            id="nueva-descripcion"
+            placeholder="Descripcion de la tarea"
+            rows="3"
+        ></textarea>
+
+    </form>
+
+</section>
+{% endif %}
+    <section class="acciones">
+        <h2>Tablero Kanban</h2>
+        <button id="actualizar" type="button">Actualizar</button>
+    </section>
+
+    <p id="mensaje" role="status" aria-live="polite"></p>
+
+    <section class="kanban">
+        <div class="columna">
+            <h2>Pendiente</h2>
+            <div id="PENDIENTE" class="lista-tareas"></div>
+        </div>
+
+        <div class="columna">
+            <h2>En progreso</h2>
+            <div id="EN_PROGRESO" class="lista-tareas"></div>
+        </div>
+
+        <div class="columna">
+            <h2>Completada</h2>
+            <div id="COMPLETADA" class="lista-tareas"></div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p>© 2026 Derechos reservados | DEVNOVA </p>
+</footer>
+
+<script>
+    const PUEDE_EDITAR = {{ puede_editar|yesno:"true,false" }};
+</script>
+
+<script src="{% static 'tareas/tablero.js' %}"></script>
+
+</body>
+</html>
