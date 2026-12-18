@@ -41,15 +41,17 @@ def crear_roles(apps, schema_editor):
         "reader": permisos_reader,
     }
 
-    content_types = {
-        modelo: ContentType.objects.using(
+    content_types = {}
+
+    for modelo in modelos:
+        content_type, _ = ContentType.objects.using(
             schema_editor.connection.alias
-        ).get(
+        ).get_or_create(
             app_label="tareas",
             model=modelo
         )
-        for modelo in modelos
-    }
+
+        content_types[modelo] = content_type
 
     for nombre_rol, permisos in roles.items():
 
@@ -65,11 +67,14 @@ def crear_roles(apps, schema_editor):
 
             modelo = nombre_permiso.split("_", 1)[1]
 
-            permiso = Permission.objects.using(
+            permiso, _ = Permission.objects.using(
                 schema_editor.connection.alias
-            ).get(
+            ).get_or_create(
                 codename=nombre_permiso,
-                content_type=content_types[modelo]
+                content_type=content_types[modelo],
+                defaults={
+                    "name": nombre_permiso.replace("_", " ").capitalize()
+                }
             )
 
             permisos_asignados.append(permiso)

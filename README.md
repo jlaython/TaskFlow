@@ -161,3 +161,85 @@ Si no existe:
 
 ```powershell
 New-Item -ItemType 
+
+## Despliegue con Docker Compose
+
+TaskflowWeb puede ejecutarse mediante Docker Desktop utilizando contenedores Linux.
+
+### Requisitos
+
+- Docker Desktop
+- Docker Compose
+- Git
+
+### Configuración
+
+Clonar el repositorio y acceder a su directorio.
+
+Crear un archivo `.env` tomando como referencia `.env.example`.
+
+Configurar las variables:
+
+```dotenv
+SECRET_KEY=<clave_generada>
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
+```
+
+La clave debe generarse individualmente y no publicarse.
+
+### Construcción y ejecución
+
+```powershell
+docker compose up --build -d
+```
+
+Verificar el estado:
+
+```powershell
+docker compose ps
+```
+
+Consultar los registros:
+
+```powershell
+docker compose logs --tail 40 web
+```
+
+### Crear el superusuario
+
+```powershell
+docker compose exec web python manage.py createsuperuser
+```
+
+### Acceder a la aplicación
+
+- Tablero: http://127.0.0.1:8000/
+- Administración: http://127.0.0.1:8000/admin/
+- API REST: http://127.0.0.1:8000/api/
+
+### Persistencia de datos
+
+Docker Compose utiliza un volumen denominado `taskflow_data`, montado en `/app/data`.
+
+Este volumen conserva la base SQLite aunque se detenga o recree el contenedor.
+
+Para detener:
+
+```powershell
+docker compose down
+```
+
+Para iniciar nuevamente:
+
+```powershell
+docker compose up -d
+```
+
+No utilizar `docker compose down -v` si se desea conservar la información.
+
+### Limitaciones
+
+La configuración utiliza el servidor de desarrollo de Django y está destinada a demostraciones locales.
+
+Para producción se requiere un servidor WSGI o ASGI apropiado, configuración HTTPS y una revisión adicional de seguridad.
